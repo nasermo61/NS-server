@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Dashboard - NSunlocker</title>
+<style>*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI'}body{background:#f1f5f9}header{background:#4c1d95;color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:center}header a{color:#fff;text-decoration:none;font-weight:700}.card{background:#fff;margin:12px;border-radius:12px;padding:16px}.bal{font-size:28px;font-weight:900;color:#16a34a}.btn{padding:10px 16px;border:none;border-radius:8px;background:#4c1d95;color:#fff;font-weight:700;cursor:pointer}.item{border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-bottom:8px}</style></head>
+<body>
+<header><b>NSunlocker</b><div><span id="uName">...</span> | <a href="#" onclick="logout()">Logout</a></div></header>
+<div class="card"><p>Your Balance</p><div class="bal">$<span id="bal">0.00</span></div><br><button class="btn" onclick="location.href='payment.html'">+ Add Balance</button> <button class="btn" style="background:#0ea5e9" onclick="location.href='index.html'">New Order</button></div>
+<div class="card"><h3>My Orders</h3><div id="orders">Loading...</div></div>
+<script>
+async function load(){
+ let uid = localStorage.getItem('userId');
+ if(!uid){ alert('Please login first'); location.href='login.html'; return; }
+ try{
+  let r = await fetch('/api/user/' + uid);
+  let d = await r.json();
+  if(d.user){ document.getElementById('uName').innerText = d.user.name; document.getElementById('bal').innerText = (d.user.balance||0).toFixed(2); localStorage.setItem('balance', d.user.balance||0); }
+  let r2 = await fetch('/api/orders/' + uid);
+  let d2 = await r2.json();
+  let list = d2.orders || d2 || [];
+  if(list.length==0) document.getElementById('orders').innerHTML='<p>No orders yet</p>';
+  else document.getElementById('orders').innerHTML = list.map(o=>`<div class="item"><b>${o.service}</b> - $${o.price} - <b style="color:${o.status=='completed'?'green':'orange'}">${o.status}</b><br><small>${o.imei||''} | ${new Date(o.createdAt).toLocaleString()}</small>${o.result?`<br><b style="color:green">Result: ${o.result}</b>`:''}</div>`).join('');
+ }catch(e){ document.getElementById('orders').innerHTML='Server not connected - تأكد السيرفر شغال'; console.log(e); }
+}
+function logout(){ localStorage.clear(); location.href='login.html'; }
+load();
+</script></body></html>

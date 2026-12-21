@@ -1,0 +1,22 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Tool Activations</title>
+<style>*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma}body{background:#f8f8f8}.header{display:flex;padding:14px;background:#fff;align-items:center}.logo{font-weight:900;font-size:22px;color:#4c1d95}.wrap{max-width:900px;margin:auto;padding:14px}.inp{width:100%;padding:12px;border-radius:8px;border:1px solid #e2e8f0;margin-bottom:10px;outline:none}label{font-weight:700;font-size:13px;display:block;margin:10px 0 5px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.card{background:#fff;padding:16px;border-radius:12px;cursor:pointer;border:2px solid transparent}.card.sel{border-color:#16a34a;background:#f0fdf4}.btn{width:100%;padding:13px;border:none;border-radius:8px;background:#16a34a;color:#fff;font-weight:800;cursor:pointer}@media(max-width:700px){.grid{grid-template-columns:1fr}}</style></head>
+<body><div class="header"><a href="index.html" style="text-decoration:none;font-size:22px">←</a><div class="logo" style="margin-left:10px">Tool Activations 🛠</div></div>
+<div class="wrap">
+<h3>1. اختر التفعيل</h3><div class="grid" id="list"></div>
+<h3 style="margin-top:14px">2. تفاصيل التنشيط - Activation Details</h3>
+<label>Activation Email * - إيميل التفعيل</label><input class="inp" id="aEmail" placeholder="email@gmail.com">
+<label>Tool Username * - يوزر التول</label><input class="inp" id="tUser" placeholder="مثال: nasser123">
+<label>Duration - المدة</label><select class="inp" id="duration"><option>3 Months</option><option>6 Months</option><option>1 Year</option><option>Credit</option></select>
+<button class="btn" onclick="order()">Activate Now ✅</button>
+</div><script>
+let services=[], sel=null;
+fetch('/api/services/tools').then(r=>r.json()).then(d=>{services=d; document.getElementById('list').innerHTML=d.map((s,i)=>`<div class="card" onclick="select(${i},this)"><b>${s.name}</b><p style="color:#64748b;font-size:13px">${s.name_ar} - ${s.duration}</p><b style="color:#16a34a">${s.price} USDT</b></div>`).join('')});
+function select(i,el){sel=services[i]; document.querySelectorAll('.card').forEach(c=>c.classList.remove('sel')); el.classList.add('sel');}
+async function order(){
+ if(!sel) return alert('اختر التفعيل أولا');
+ let email=document.getElementById('aEmail').value; if(!email.includes('@')) return alert('اكتب إيميل صحيح');
+ let body={ userId: localStorage.getItem('userId')||'guest', service: sel.name, price: sel.price, type:'tool', activationEmail: email, toolUsername: document.getElementById('tUser').value, duration: document.getElementById('duration').value };
+ let r=await fetch('/api/order/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); let d=await r.json();
+ if(d.success){alert('تم ✅'); location.href='dashboard.html';} else alert(d.message);
+}
+</script></body></html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>IMEI Services</title>
+<style>*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma}body{background:#f8f8f8}.header{display:flex;padding:14px;background:#fff;align-items:center}.logo{font-weight:900;font-size:22px;color:#4c1d95}.wrap{max-width:900px;margin:auto;padding:14px}.inp{width:100%;padding:12px;border-radius:8px;border:1px solid #e2e8f0;margin-bottom:10px;outline:none}label{font-weight:700;font-size:13px;display:block;margin:10px 0 5px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.card{background:#fff;padding:16px;border-radius:12px;cursor:pointer;border:2px solid transparent}.card.sel{border-color:#4c1d95;background:#f5f3ff}.btn{width:100%;padding:13px;border:none;border-radius:8px;background:#4c1d95;color:#fff;font-weight:800;cursor:pointer}@media(max-width:700px){.grid{grid-template-columns:1fr}}</style></head>
+<body><div class="header"><a href="index.html" style="text-decoration:none;font-size:22px">←</a><div class="logo" style="margin-left:10px">IMEI Services 📱</div></div>
+<div class="wrap">
+<h3>1. اختر الخدمة</h3><div class="grid" id="list"></div>
+<h3 style="margin-top:14px">2. بيانات الجهاز - Device Details</h3>
+<label>IMEI * (15 رقم)</label><input class="inp" id="imei" placeholder="353...">
+<label>Brand - الماركة</label><select class="inp" id="brand"><option>Samsung</option><option>Apple</option><option>Xiaomi</option><option>Huawei</option><option>Other</option></select>
+<label>Model - الموديل</label><input class="inp" id="model" placeholder="مثال: Samsung S24 Ultra / iPhone 15 Pro">
+<button class="btn" onclick="order()">Confirm Order ✅</button>
+</div><script>
+let services=[], sel=null;
+fetch('/api/services/imei').then(r=>r.json()).then(d=>{services=d; document.getElementById('list').innerHTML=d.map((s,i)=>`<div class="card" onclick="select(${i},this)"><b>${s.name}</b><p style="color:#64748b;font-size:13px">${s.name_ar} - ${s.time}</p><b style="color:#4c1d95">${s.price} USDT</b></div>`).join('')});
+function select(i,el){sel=services[i]; document.querySelectorAll('.card').forEach(c=>c.classList.remove('sel')); el.classList.add('sel');}
+async function order(){
+ if(!sel) return alert('اختر الخدمة أولا');
+ let imei=document.getElementById('imei').value; if(imei.length<14) return alert('اكتب IMEI صحيح 15 رقم');
+ let body={ userId: localStorage.getItem('userId')||'guest', service: sel.name, price: sel.price, type:'imei', imei, brand:document.getElementById('brand').value, model:document.getElementById('model').value };
+ let r=await fetch('/api/order/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); let d=await r.json();
+ if(d.success){alert('تم ✅'); location.href='dashboard.html';} else alert(d.message);
+}
+</script></body></html>

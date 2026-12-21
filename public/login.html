@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login - NSunlocker</title>
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{margin:0;background:#5b00b8;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px 14px}
+.card{background:#fff;width:100%;max-width:430px;padding:26px 24px 22px;border-radius:16px;box-shadow:0 15px 40px rgba(0,0,0,.25)}
+.logo{text-align:center;margin-bottom:6px}
+.logo b{font-size:32px;font-weight:900;letter-spacing:-.5px}
+.logo b span:first-child{color:#4f00e8}
+.logo b span:last-child{color:#00b4d8}
+.sub{text-align:center;color:#666;font-size:14px;margin:0 0 18px}
+.tabs{display:flex;gap:10px;margin-bottom:20px}
+.tabs button{flex:1;padding:12px;border:1px solid #e5e7eb;border-radius:8px;cursor:pointer;background:#fff;font-weight:800;font-size:16px;color:#111}
+.tabs button.active{background:#5b00b8;color:#fff;border-color:#5b00b8}
+label{display:block;font-weight:700;font-size:14px;color:#111;margin:16px 0 7px}
+input{width:100%;padding:13px 14px;border-radius:10px;border:1px solid #e5e7eb;background:#fff;color:#111;outline:none;font-size:15px}
+input:focus{border-color:#5b00b8}
+input::placeholder{color:#9ca3af}
+.btn{width:100%;padding:14px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-weight:800;font-size:15px;cursor:pointer;margin-top:22px}
+.btn:active{transform:scale(.98)}
+.hidden{display:none!important}
+#msg{text-align:center;margin-top:12px;font-size:14px;min-height:20px;font-weight:600}
+.success{color:#16a34a}.error{color:#dc2626}
+.back{display:block;text-align:center;color:#6b7280;font-size:14px;margin-top:14px;text-decoration:underline}
+.switch{text-align:center;color:#6b7280;font-size:14px;margin-top:14px}
+.switch b{color:#5b00b8;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo"><b><span>NS</span><span>unlocker</span></b></div>
+  <p class="sub">Welcome back - مرحباً بعودتك</p>
+
+  <div class="tabs">
+    <button type="button" id="tabLogin" onclick="showForm('login')">Login</button>
+    <button type="button" id="tabRegister" class="active" onclick="showForm('register')">Register</button>
+  </div>
+
+  <!-- LOGIN -->
+  <div id="loginForm" class="hidden">
+    <label>Email</label>
+    <input type="email" id="lEmail" placeholder="Enter your email">
+    <label>Password</label>
+    <input type="password" id="lPass" placeholder="Enter your password">
+    <button type="button" class="btn" onclick="login()">Login</button>
+    <div class="switch">Don't have an account? <b onclick="showForm('register')">Register</b></div>
+  </div>
+
+  <!-- REGISTER -->
+  <div id="registerForm">
+    <label>Full Name</label>
+    <input type="text" id="rName" placeholder="User0009107">
+    <label>Email</label>
+    <input type="email" id="rEmail" placeholder="User0009107@gmail.com">
+    <label>WhatsApp</label>
+    <input type="text" id="rWa" placeholder="+249126297919">
+    <label>Password</label>
+    <input type="password" id="rPass" placeholder="••••••••••">
+    <button type="button" class="btn" onclick="register()">Create Account ✅</button>
+  </div>
+
+  <!-- VERIFY -->
+  <div id="verifyBox" class="hidden">
+    <label>Verification Code</label>
+    <input type="text" id="vCode" placeholder="Enter code from server terminal">
+    <button type="button" class="btn" onclick="verify()">Verify Account</button>
+  </div>
+
+  <div id="msg"></div>
+  <a class="back" href="index.html">← Back to Home</a>
+</div>
+
+<script>
+let regEmail = "";
+function showMsg(t, ok){
+  const m = document.getElementById('msg');
+  m.textContent = t;
+  m.className = ok ? 'success' : 'error';
+}
+function showForm(type){
+  document.getElementById('loginForm').classList.toggle('hidden', type !== 'login');
+  document.getElementById('registerForm').classList.toggle('hidden', type !== 'register');
+  document.getElementById('verifyBox').classList.add('hidden');
+  document.getElementById('tabLogin').classList.toggle('active', type === 'login');
+  document.getElementById('tabRegister').classList.toggle('active', type === 'register');
+}
+async function login(){
+  const email = document.getElementById('lEmail').value.trim();
+  const password = document.getElementById('lPass').value;
+  if(!email || !password){ showMsg('Please fill email and password', false); return; }
+  try{
+    const res = await fetch('/api/auth/login', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email, password})});
+    const data = await res.json();
+    if(data.success){
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('user', JSON.stringify(data.user));
+      showMsg('Login success! Redirecting...', true);
+      setTimeout(()=> location.href='dashboard.html', 800);
+    } else showMsg(data.message || 'Login failed', false);
+  }catch(e){ showMsg('Server error - is server running?', false); }
+}
+async function register(){
+  const name = document.getElementById('rName').value.trim();
+  const email = document.getElementById('rEmail').value.trim();
+  const password = document.getElementById('rPass').value;
+  const whatsapp = document.getElementById('rWa').value.trim();
+  if(!name || !email || !password){ showMsg('Please fill all required fields', false); return; }
+  try{
+    const res = await fetch('/api/auth/register', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name, email, password, whatsapp})});
+    const data = await res.json();
+    if(data.success){
+      regEmail = email;
+      document.getElementById('verifyBox').classList.remove('hidden');
+      document.getElementById('registerForm').classList.add('hidden');
+      showMsg('Account created! Enter verify code', true);
+    } else showMsg(data.message || 'Register failed', false);
+  }catch(e){ showMsg('Server error - is server running?', false); }
+}
+async function verify(){
+  const code = document.getElementById('vCode').value.trim();
+  if(!code || !regEmail){ showMsg('Enter code first', false); return; }
+  try{
+    const res = await fetch('/api/auth/verify', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email: regEmail, code})});
+    const data = await res.json();
+    if(data.success){ showMsg('Verified! Now you can login', true); setTimeout(()=> showForm('login'), 1000); }
+    else showMsg(data.message || 'Wrong code', false);
+  }catch(e){ showMsg('Server error', false); }
+}
+</script>
+</body>
+</html>
