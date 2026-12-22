@@ -32,4 +32,4 @@ app.post('/api/admin/order/status', async (req,res)=>{
 
 app.get('/', (req,res)=> res.sendFile(path.join(__dirname,'public','index.html')));
 const PORT = process.env.PORT || 5000;
-app.listen(PORT,'0.0.0.0', ()=> console.log('NSunlocker Pro Running on', PORT));
+app.listen(PORT, ()=> console.log('NSunlocker Pro Running on', PORT));
