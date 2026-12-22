@@ -93,7 +93,7 @@ async function login(){
   const password = document.getElementById('lPass').value;
   if(!email || !password){ showMsg('Please fill email and password', false); return; }
   try{
-    const res = await fetch('/api/auth/login', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email, password})});
+    const res = await fetch('https://ns-server.up.railway.app/api/auth/login' {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email, password})});
     const data = await res.json();
     if(data.success){
       localStorage.setItem('token', data.token);
@@ -110,7 +110,7 @@ async function register(){
   const whatsapp = document.getElementById('rWa').value.trim();
   if(!name || !email || !password){ showMsg('Please fill all required fields', false); return; }
   try{
-    const res = await fetch('/api/auth/register', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name, email, password, whatsapp})});
+    const res = await fetch('https://ns-server.up.railway.app/api/auth/register' {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name, email, password, whatsapp})});
     const data = await res.json();
     if(data.success){
       regEmail = email;
